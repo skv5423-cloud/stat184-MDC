@@ -1,14 +1,14 @@
 library(tidyverse)
 movies <- read.csv("Data/raw/MCU_vs_DC_Movies.csv")
 
-#clean movie data set by dropping unneccesary columns
+# clean movie data set by dropping unneccesary columns
 movies <- movies %>% select (-c(Content_Rating, Runtime, Genre, Overview, Directors, Starring, Votes))
 
-#takes care of null value in imdb_rating
+# takes care of null value in imdb_rating
 movies_clean <- movies %>%
   filter(!is.na(IMDB_rating))
 
-#arrange by movie ratings
+# arrange by movie ratings
 movies_clean <- movies_clean %>% 
   arrange(desc(IMDB_rating))
 
@@ -18,27 +18,39 @@ mean_rating <- movies_clean %>%
 
 mean_rating
 
-# Marvel movie distribution
-marvel_ratings <- movies_clean %>%
-  filter(Comic == 'MCU') 
 
-ggplot(marvel_ratings, aes(x = IMDB_rating)) +
-  geom_histogram(binwidth = 0.5) +
-  labs(
-    title = "Distribution of Marvel Movie Ratings",
-    x = "IMDB rating"
+
+# this function creates histograms taking comic name and movie dataset as arguments
+create_histogram <-function(comic, movie_table) {
+  histogram <- ggplot(movie_table, aes(x = IMDB_rating)) +
+    geom_histogram(binwidth = 0.5) +
+    labs(
+      title = paste("Distribution of", comic, "Movie Ratings"),
+      x = "IMDB rating"
     )
+  return(histogram)
+}
+
+
+
+# Marvel movie distribution
+
+marvel_ratings <- movies_clean %>%
+  filter(Comic == 'MCU')
+
+marvel_histo <- create_histogram("MCU", marvel_ratings)
+marvel_histo
+
+
 
 # DC movie distribution
 dc_ratings <- movies_clean %>% 
   filter(Comic == "DC")
 
-ggplot(dc_ratings, aes(x = IMDB_rating)) +
-  geom_histogram(binwidth = 0.5)+
-  labs(
-    title = "Distribution of DC Movie Ratings",
-    x = "IMDB rating"
-  )
+dc_histo <- create_histogram("DC", dc_ratings)
+dc_histo
+
+
 
 # Summary Statistics Table
 summary_table <- movies_clean %>%
@@ -51,11 +63,13 @@ summary_table <- movies_clean %>%
             q3 = quantile(IMDB_rating, 0.75),
             iqr = IQR(IMDB_rating))
 
+
+
 # Movie Boxplots
 ggplot(movies_clean, aes(x=Comic, y=IMDB_rating, fill=Comic))+
   geom_boxplot() +
   labs(
-    title = "Distribution of Movie Ratings",
+    title = "Marvel vs DC Movie Ratings",
     x = "Comic",
     y = "Movie Rating"
   )
@@ -67,7 +81,7 @@ test <- t.test (marvel_ratings$IMDB_rating,
         alternative = "greater")
 test
 
-#bar chart to represent marel movies having a higher on average rating than dc
+#bar chart to represent marvel movies having a higher on average rating than dc
 average_ratings <- movies_clean %>%
   group_by(Comic) %>%
   summarise(avg_rating = mean(IMDB_rating))
