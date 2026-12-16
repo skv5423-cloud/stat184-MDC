@@ -38,7 +38,7 @@ create_histogram <-function(comic, movie_table) {
 marvel_ratings <- movies_clean %>%
   filter(Comic == 'MCU')
 
-marvel_histo <- create_histogram("MCU", marvel_ratings)
+marvel_histo <- create_histogram("Marvel", marvel_ratings)
 marvel_histo
 
 

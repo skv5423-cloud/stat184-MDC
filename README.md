@@ -18,6 +18,7 @@ Cleaning
 4. Arrange the dataset in descending rating order using arrange(desc())
 
 Exploratory Data Analysis
+
 Use summary statistics on each movie type. We will create two histograms: one for DC movie ratings
 distribution and one for the Marvel movie ratings distribution. We will observe the shape of the
 distribution. Further, we will create a summary statistics table containing means, medians,
@@ -26,6 +27,11 @@ For this, we will use the functions groupby(), summarise(), mean(), median(), et
 the data in 2-row dataframe.
 
 Function
+
+Our function will create histograms of each movie rating distribution so we don't repeat
+the same code to make 2 histograms. The function will take a string identifying the type
+of movie and a dataframe containing ratings of one type of movie. The function will use
+ggplot() and geom_hist() to create the graphs.
 
 How to Render:
 
