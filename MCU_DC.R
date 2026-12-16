@@ -40,6 +40,7 @@ marvel_ratings <- movies_clean %>%
 
 marvel_histo <- create_histogram("Marvel", marvel_ratings)
 marvel_histo
+# what to notice: distribution is left-skewed and unimodal with a high point around 7.2
 
 
 
@@ -49,6 +50,7 @@ dc_ratings <- movies_clean %>%
 
 dc_histo <- create_histogram("DC", dc_ratings)
 dc_histo
+# what to notice: ratings are scattered and don't seem to follow a trend
 
 
 
@@ -62,6 +64,8 @@ summary_table <- movies_clean %>%
             q1 = quantile(IMDB_rating, 0.25),
             q3 = quantile(IMDB_rating, 0.75),
             iqr = IQR(IMDB_rating))
+# what to notice: Marvel and DC seem to have very similar ratings across each statistic
+# with Marvel being slightly higher than DC
 
 
 
@@ -73,6 +77,9 @@ ggplot(movies_clean, aes(x=Comic, y=IMDB_rating, fill=Comic))+
     x = "Comic",
     y = "Movie Rating"
   )
+# what to notice: DC movie ratings has much greater variations than Marvel. Marvel
+# clusters around 7
+
 
 
 #t test for the mean 
