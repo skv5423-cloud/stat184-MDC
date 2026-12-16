@@ -1,0 +1,16 @@
+---
+title: "DC vs Marvel Movie Ratings"
+author: Anwi Janga, Sophie Vu
+date: 12/16/2026
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx:
+    toc: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
