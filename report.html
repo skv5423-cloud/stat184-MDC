@@ -21,6 +21,41 @@ ul.task-list li input[type="checkbox"] {
 width: 0.8em;
 margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
 }
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -2170,8 +2205,15 @@ vertical-align: -.125em;
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-  
-<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="report.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></div>
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="report.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -2205,7 +2247,34 @@ vertical-align: -.125em;
 </header>
 
 
-
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p><strong>Question</strong>: Do Marvel movies or DC movies have higher movie ratings? We will explore how Marvel movie ratings and DC movie ratings differ in IMDb. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find no statistically significant difference between the two companies.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>Dataset:[a link] (https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu) This data was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago. One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>movies <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;Data/raw/MCU_vs_DC_Movies.csv&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(movies)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 81
+Columns: 11
+$ ...1           &lt;dbl&gt; 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 1…
+$ Name           &lt;chr&gt; &quot;Iron Man&quot;, &quot;The Incredible Hulk&quot;, &quot;Iron Man 2&quot;, &quot;Thor&quot;…
+$ Content_Rating &lt;chr&gt; &quot;UA&quot;, &quot;UA&quot;, &quot;UA&quot;, &quot;UA&quot;, &quot;13&quot;, &quot;UA&quot;, &quot;UA&quot;, &quot;UA&quot;, &quot;UA&quot;, &quot;…
+$ Runtime        &lt;chr&gt; &quot;126 min&quot;, &quot;112 min&quot;, &quot;124 min&quot;, &quot;115 min&quot;, &quot;124 min&quot;, …
+$ Genre          &lt;chr&gt; &quot;Action, Adventure, Sci-Fi&quot;, &quot;Action, Adventure, Sci-Fi…
+$ Overview       &lt;chr&gt; &quot;After being held captive in an Afghan cave, billionair…
+$ IMDB_rating    &lt;dbl&gt; 7.9, 6.6, 6.9, 7.0, 6.9, 8.0, 7.1, 6.8, 7.7, 8.0, 7.3, …
+$ Directors      &lt;chr&gt; &quot;Jon Favreau&quot;, &quot;Louis Leterrier&quot;, &quot;Jon Favreau&quot;, &quot;Kenne…
+$ Starring       &lt;chr&gt; &quot;[&#39;Robert Downey Jr.&#39;, &#39;Gwyneth Paltrow&#39;, &#39;Terrence How…
+$ Votes          &lt;dbl&gt; 1120215, 521691, 865125, 897168, 893664, 1455112, 89616…
+$ Comic          &lt;chr&gt; &quot;MCU&quot;, &quot;MCU&quot;, &quot;MCU&quot;, &quot;MCU&quot;, &quot;MCU&quot;, &quot;MCU&quot;, &quot;MCU&quot;, &quot;MCU&quot;,…</code></pre>
+</div>
+</div>
+</section>
 
 </main>
 <!-- /main column -->

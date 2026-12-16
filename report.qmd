@@ -14,3 +14,17 @@ execute:
   message: false
 ---
 
+## Introduction
+**Question**: Do Marvel movies or DC movies have higher movie ratings?
+We will explore how Marvel movie ratings and DC movie ratings differ in IMDb. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find no statistically significant difference between the two companies.
+
+## Data
+Dataset:[a link] (https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu)
+This data was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago.
+One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.
+```{r}
+library(tidyverse)
+movies <- read_csv("Data/raw/MCU_vs_DC_Movies.csv")
+glimpse(movies)
+```
+
