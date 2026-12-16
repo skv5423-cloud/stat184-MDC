@@ -13,10 +13,18 @@ execute:
   warning: false
   message: false
 ---
+**For copy and past purposes. Delete later**
+```{r}
+
+```
+
+
 
 ## Introduction
 **Question**: Do Marvel movies or DC movies have higher movie ratings?
 We will explore how Marvel movie ratings and DC movie ratings differ in IMDb. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find no statistically significant difference between the two companies.
+
+
 
 ## Data
 Dataset:[a link] (https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu)
@@ -24,7 +32,111 @@ This data was found on Kaggle collected by AgarwalYashhh. The dataset was last u
 One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.
 ```{r}
 library(tidyverse)
-movies <- read_csv("Data/raw/MCU_vs_DC_Movies.csv")
-glimpse(movies)
+movies <- read.csv("Data/raw/MCU_vs_DC_Movies.csv")
+movies |>
+  mutate(Overview = str_trunc(Overview, 50), Starring = str_trunc(Starring, 50)) |>
+  head(3) |>
+  knitr::kable()
 ```
 
+
+
+## Wrangling
+1. Drop unnecessary columns (Content_Rating, Runtime, Genre, Overview, Directors, Starring, Votes)
+```{r}
+movies <- movies %>% select (-c(Content_Rating, Runtime, Genre, Overview, Directors, Starring, Votes))
+```
+2. Remove any movies with null rating
+```{r}
+movies_clean <- movies %>%
+  filter(!is.na(IMDB_rating))
+```
+3. Arrange rows by descending ratings
+```{r}
+movies_clean <- movies_clean %>% 
+  arrange(desc(IMDB_rating))
+```
+Cleaned Data
+```{r}
+head(movies_clean) |>
+  knitr::kable()
+```
+Function: create_histogram()
+
+This function will be used in the exploring section. It creates a histogram of the given distribution. It takes a string and dataframe as arguments for the title and movie dataset respectively. The output is a histogram of the data's distribution with titles and axes.
+```{r}
+create_histogram <-function(comic, movie_table) {
+  histogram <- ggplot(movie_table, aes(x = IMDB_rating)) +
+    geom_histogram(binwidth = 0.5) +
+    labs(
+      title = paste("Distribution of", comic, "Movie Ratings"),
+      x = "IMDB rating"
+    )
+  return(histogram)
+}
+```
+
+
+
+## Exploring
+Summary Statistics Table
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Marvel vs DC movie rating statistics"
+#| tbl-alt: "Table of Marvel and DC movie rating summary statistics"
+summary_table <- movies_clean %>%
+  group_by(Comic) %>%
+  summarise(num_rows = n(),
+            mean_rating = mean(IMDB_rating),
+            median_rating = median(IMDB_rating),
+            sd_ratings = sd(IMDB_rating),
+            q1 = quantile(IMDB_rating, 0.25),
+            q3 = quantile(IMDB_rating, 0.75),
+            iqr = IQR(IMDB_rating))
+head(summary_table) |>
+  knitr::kable()
+```
+*What to notice*: @tbl-summary shows that Marvel and DC have similar values across all statistics with Marvel showing slightly higher rating values.
+
+Marvel Rating Distribution
+```{r}
+#| label: fig-mcu_hist
+#| fig-cap: "Marvel movie ratings distribution"
+#| fig-alt: "Histogram of Marvel ratings distribution"
+marvel_ratings <- movies_clean %>%
+  filter(Comic == 'MCU')
+marvel_histo <- create_histogram("Marvel", marvel_ratings)
+marvel_histo
+```
+*What to notice*: @fig-mcu_hist shows a left-skewed, unimodal distribution with a cluster around 7.2.
+
+DC Rating Distribution
+```{r}
+#| label: fig-dc_hist
+#| fig-cap: "DC movie ratings distribution"
+#| fig-alt: "Histogram of DC ratings distribution"
+dc_ratings <- movies_clean %>% 
+  filter(Comic == "DC")
+dc_histo <- create_histogram("DC", dc_ratings)
+dc_histo
+```
+*What to notice*: @fig-dc_hist shows how DC ratings are more scattered and don't seem to cluster around a specific value.
+
+Side-by-side Distributions
+```{r}
+#| label: fig-boxpl
+#| fig-cap: "Side-by-side distribution comparison"
+#| fig-alt: "Boxplots Marvel and DC distributions"
+ggplot(movies_clean, aes(x=Comic, y=IMDB_rating, fill=Comic))+
+  geom_boxplot() +
+  labs(
+    title = "Marvel vs DC Movie Ratings",
+    x = "Comic",
+    y = "Movie Rating"
+  )
+```
+*What to notice*: @fig-boxpl displays th greater variation in DC ratings as compared to that of Marvel.
+
+
+
+## Analysis
