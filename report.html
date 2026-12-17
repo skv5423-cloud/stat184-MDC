@@ -2215,6 +2215,7 @@ vertical-align: -.125em;
   <li><a href="#exploring" id="toc-exploring" class="nav-link" data-scroll-target="#exploring">Exploring</a></li>
   <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#ai-use" id="toc-ai-use" class="nav-link" data-scroll-target="#ai-use">AI Use</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="report.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
 </div>
@@ -2251,14 +2252,14 @@ vertical-align: -.125em;
 </header>
 
 
-<p><strong>For copy and past purposes. Delete later</strong></p>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
 <p><strong>Question</strong>: Do Marvel movies or DC movies have higher movie ratings? We will explore how Marvel movie ratings and DC movie ratings differ in IMDb. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find a statistically significant difference between the two companies’ movie ratings.</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>Dataset:<a href="https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu">https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu</a> This data was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago. One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.</p>
+<p>Dataset: <a href="https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu">https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu</a></p>
+<p>This data was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago. One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>movies <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;Data/raw/MCU_vs_DC_Movies.csv&quot;</span>)</span>
@@ -2580,8 +2581,10 @@ Figure 3: Side-by-side distribution comparison
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">t.test</span> (marvel_ratings<span class="sc">$</span>IMDB_rating,</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>        dc_ratings<span class="sc">$</span>IMDB_rating,</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>broom<span class="sc">::</span><span class="fu">tidy</span>(test) <span class="sc">|&gt;</span> </span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  broom<span class="sc">::</span><span class="fu">tidy</span>(test),</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits=</span><span class="dv">3</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="tbl-ttest" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="2-sample T-test between Marvel and DC">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ttest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2700,6 +2703,11 @@ Figure 4
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <p>From our analyses, we were able to determine that Marvel movies have a higher average movie rating than DC’s average. We are mostly confident with our findings because our t-test showed a p-value of 0, which is very rare and proves that our results are not just by chance. However, there are some limitations to our analyses. First, we had just enough data to be considered approximately normal. We had about 35 movies for each category, so the limited data could have influences our results. Another limitation is that ratings are made based on various factors. Release time/year and budgets are just two ways that a movie’s rating could change, not simply how much the audience enjoyed the movie. With more time or data, we would include newer movies from 2025 and 2026 to have a more accurate and up-to-date average ratings and also include shows. We believe that this would create a better measurement of which company has better films.</p>
+</section>
+<section id="ai-use" class="level2">
+<h2 class="anchored" data-anchor-id="ai-use">AI Use</h2>
+<p><a href>ai-logs folder</a> Sophie: Used AI to learn how to define and use a function in R, concatenate a string, and display the results of the t-test.</p>
+<p>Anwi: None</p>
 </section>
 
 </main>
