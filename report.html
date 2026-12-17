@@ -2214,6 +2214,7 @@ vertical-align: -.125em;
   <li><a href="#wrangling" id="toc-wrangling" class="nav-link" data-scroll-target="#wrangling">Wrangling</a></li>
   <li><a href="#exploring" id="toc-exploring" class="nav-link" data-scroll-target="#exploring">Exploring</a></li>
   <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="report.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
 </div>
@@ -2257,7 +2258,7 @@ vertical-align: -.125em;
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>Dataset:[a link] (https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu) This data was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago. One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.</p>
+<p>Dataset:<a href="https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu">https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu</a> This data was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago. One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>movies <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;Data/raw/MCU_vs_DC_Movies.csv&quot;</span>)</span>
@@ -2635,7 +2636,7 @@ Table 2: Results of the Two-Sample T-Test
 </figure>
 </div>
 </div>
-<p>The p-value of the t-test is 0 which is lower than our threshold of 0.05, so we reject the null hypothesis. The data provides statistically significant evidence that Marvel movies have a higher average rating than DC movies.</p>
+<p>The p-value of the t-test is 0 which is lower than our threshold of 0.05, so we reject the null hypothesis. The data provides statistically significant evidence that Marvel movies have a higher average rating than DC movies. Since we ran a one-sided test, the 95% confidence interval for the mean difference is [0.672, infinity]. This means we are 95% confidence that Marvel’s true average rating exceeds DC’s by at least 0.672 points. The results of this test is purely an association and does not prove that being a Marvel movie causes higher ratings, it only shows that the two categories differ in average.</p>
 <p>Average Ratings Table &amp; Bar Chart</p>
 <div class="cell" data-tbl-alt="Table of movie ratings">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>average_ratings <span class="ot">&lt;-</span> movies_clean <span class="sc">%&gt;%</span></span>
@@ -2695,6 +2696,10 @@ Figure 4
 </div>
 </div>
 <p>As shown in <a href="#tbl-means" class="quarto-xref">Table 3</a> and <a href="#fig-means" class="quarto-xref">Figure 4</a>, the mean of Marvel movie ratings is higher than DC ratings, which supports the results of our t-test (<a href="#tbl-ttest" class="quarto-xref">Table 2</a>).</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>From our analyses, we were able to determine that Marvel movies have a higher average movie rating than DC’s average. We are mostly confident with our findings because our t-test showed a p-value of 0, which is very rare and proves that our results are not just by chance. However, there are some limitations to our analyses. First, we had just enough data to be considered approximately normal. We had about 35 movies for each category, so the limited data could have influences our results. Another limitation is that ratings are made based on various factors. Release time/year and budgets are just two ways that a movie’s rating could change, not simply how much the audience enjoyed the movie. With more time or data, we would include newer movies from 2025 and 2026 to have a more accurate and up-to-date average ratings and also include shows. We believe that this would create a better measurement of which company has better films.</p>
 </section>
 
 </main>
