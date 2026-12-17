@@ -1,7 +1,7 @@
 ---
 title: "DC vs Marvel Movie Ratings"
 author: Anwi Janga, Sophie Vu
-date: 12/16/2026
+date: 12/18/2026
 format:
   html:
     toc: true
@@ -186,7 +186,8 @@ As shown in @tbl-means and @fig-means, the mean of Marvel movie ratings is highe
 From our analyses, we were able to determine that Marvel movies have a higher average movie rating than DC's average. We are mostly confident with our findings because our t-test showed a p-value of 0, which is very rare and proves that our results are not just by chance. However, there are some limitations to our analyses. First, we had just enough data to be considered approximately normal. We had about 35 movies for each category, so the limited data could have influences our results. Another limitation is that ratings are made based on various factors. Release time/year and budgets are just two ways that a movie's rating could change, not simply how much the audience enjoyed the movie. With more time or data, we would include newer movies from 2025 and 2026 to have a more accurate and up-to-date average ratings and also include shows. We believe that this would create a better measurement of which company has better films.
 
 ## AI Use
-[ai-logs folder]()
+[Link to ai-logs folder](https://github.com/skv5423-cloud/stat184-MDC/blob/main/ai-logs/ai-log.md)
+
 Sophie: Used AI to learn how to define and use a function in R, concatenate a string, and display the results of the t-test.
 
 Anwi: None
