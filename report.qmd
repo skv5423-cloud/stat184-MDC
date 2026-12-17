@@ -22,7 +22,7 @@ execute:
 
 ## Introduction
 **Question**: Do Marvel movies or DC movies have higher movie ratings?
-We will explore how Marvel movie ratings and DC movie ratings differ in IMDb. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find no statistically significant difference between the two companies.
+We will explore how Marvel movie ratings and DC movie ratings differ in IMDb. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find a statistically significant difference between the two companies' movie ratings.
 
 
 
@@ -140,3 +140,48 @@ ggplot(movies_clean, aes(x=Comic, y=IMDB_rating, fill=Comic))+
 
 
 ## Analysis
+**Question**: On average, do Marvel movies have higher ratings than DC movies?
+
+Null Hypothesis: Marvel's true mean rating is less than or equal to that of DC.
+
+Alternative Hypothesis: Marvel's true movie rating average is greater than DC's true movie rating average.
+
+We will use a two-sample t-test to find whether the average rating for Marvel is higher than that of DC. We are able to apply the t-test because we are working with means, comparing two independent groups, both distributions are not widely skewed or contain outliets, and both groups have more than 30 data points which, following the Central Limit Theorem, gives us approximately a normal distribution. We used a significance threshold of 0.05.
+```{r}
+#| label: tbl-ttest
+#| tbl-cap: "Results of the Two-Sample T-Test"
+#| tbl-alt: "2-sample T-test between Marvel and DC"
+test <- t.test (marvel_ratings$IMDB_rating,
+        dc_ratings$IMDB_rating,
+        alternative = "greater")
+broom::tidy(test) |> 
+  knitr::kable(digits = 3)
+```
+The p-value of the t-test is 0 which is lower than our threshold of 0.05, so we reject the null hypothesis. The data provides statistically significant evidence that Marvel movies have a higher average rating than DC movies.
+
+Average Ratings Table & Bar Chart
+```{r}
+#| label: tbl-means
+#| tbl-cap: "Means of Marvel and DC Movie Ratings"
+#| tbl-alt: "Table of movie ratings"
+average_ratings <- movies_clean %>%
+  group_by(Comic) %>%
+  summarise(avg_rating = mean(IMDB_rating))
+head(average_ratings) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: fig-means
+#| tbl-cap: "Side-by-side Means of Marvel and DC Movie Ratings"
+#| tbl-alt: "Bar Chart of movie rating"
+ggplot(average_ratings, aes(x = Comic, y = avg_rating, fill = Comic)) +
+  geom_col(width = 0.5) +
+  labs(
+    title = "Average Movie Ratings By Comic",
+    x = "Comic",
+    y = "Mean Rating"
+  )
+```
+As shown in @tbl-means and @fig-means, the mean of Marvel movie ratings is higher than DC ratings, which supports the results of our t-test (@tbl-ttest).
+
