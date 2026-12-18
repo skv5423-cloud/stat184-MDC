@@ -2,6 +2,7 @@ library(tidyverse)
 movies1 <- read.csv("Data/raw/MCU_vs_DC_Movies.csv")
 movies2 <- read.csv("Data/raw/mdc.csv")
 
+<<<<<<< HEAD
 
 #clean movie data set 1
 movies1_clean <- movies1 %>% 
@@ -26,9 +27,16 @@ movies_joined <- inner_join(
 
 #takes care of null value in imdb_rating
 movies_clean <- movies_joined %>%
+=======
+# clean movie data set by dropping unneccesary columns
+movies <- movies %>% select (-c(Content_Rating, Runtime, Genre, Overview, Directors, Starring, Votes))
+
+# takes care of null value in imdb_rating
+movies_clean <- movies %>%
+>>>>>>> 652dc50c8d66922babfbace71d919506a739d05c
   filter(!is.na(IMDB_rating))
 
-#arrange by movie ratings
+# arrange by movie ratings
 movies_clean <- movies_clean %>% 
   arrange(desc(IMDB_rating))
 
@@ -38,30 +46,44 @@ mean_rating <- movies_clean %>%
 
 mean_rating
 
-# Marvel movie distribution
-marvel_ratings <- movies_clean %>%
-  filter(Comic == 'MCU') 
 
-ggplot(marvel_ratings, aes(x = IMDB_rating)) +
-  geom_histogram(binwidth = 0.5) +
-  labs(
-    title = "Distribution of Marvel Movie Ratings",
-    x = "IMDB rating"
+
+# this function creates histograms taking comic name and movie dataset as arguments
+create_histogram <-function(comic, movie_table) {
+  histogram <- ggplot(movie_table, aes(x = IMDB_rating)) +
+    geom_histogram(binwidth = 0.5) +
+    labs(
+      title = paste("Distribution of", comic, "Movie Ratings"),
+      x = "IMDB rating"
     )
+  return(histogram)
+}
+
+
+
+# Marvel movie distribution
+
+marvel_ratings <- movies_clean %>%
+  filter(Comic == 'MCU')
+
+marvel_histo <- create_histogram("Marvel", marvel_ratings)
+marvel_histo
+# what to notice: distribution is left-skewed and unimodal with a high point around 7.2
+
+
 
 # DC movie distribution
 dc_ratings <- movies_clean %>% 
   filter(Comic == "DC")
 
-ggplot(dc_ratings, aes(x = IMDB_rating)) +
-  geom_histogram(binwidth = 0.5)+
-  labs(
-    title = "Distribution of DC Movie Ratings",
-    x = "IMDB rating"
-  )
+dc_histo <- create_histogram("DC", dc_ratings)
+dc_histo
+# what to notice: ratings are scattered and don't seem to follow a trend
+
+
 
 # Summary Statistics Table
-movies_clean %>%
+summary_table <- movies_clean %>%
   group_by(Comic) %>%
   summarise(num_rows = n(),
             mean_rating = mean(IMDB_rating),
@@ -70,6 +92,10 @@ movies_clean %>%
             q1 = quantile(IMDB_rating, 0.25),
             q3 = quantile(IMDB_rating, 0.75),
             iqr = IQR(IMDB_rating))
+# what to notice: Marvel and DC seem to have very similar ratings across each statistic
+# with Marvel being slightly higher than DC
+
+
 
 #data table
 data_table <- tribble(
@@ -86,10 +112,13 @@ data_table <- tribble(
 ggplot(movies_clean, aes(x=Comic, y=IMDB_rating, fill=Comic))+
   geom_boxplot() +
   labs(
-    title = "Distribution of Movie Ratings",
+    title = "Marvel vs DC Movie Ratings",
     x = "Comic",
     y = "Movie Rating"
   )
+# what to notice: DC movie ratings has much greater variations than Marvel. Marvel
+# clusters around 7
+
 
 
 #t test for the mean of IMDB rating
@@ -97,6 +126,7 @@ imdb_test <- t.test (marvel_ratings$IMDB_rating,
         dc_ratings$IMDB_rating,
         alternative = "greater")
 
+<<<<<<< HEAD
 round(imdb_test$p.value, digits = 5)
 imdb_test
 
@@ -108,6 +138,8 @@ tomato_test <- t.test (marvel_ratings$RT_audience,
 round(tomato_test$p.value, digits = 5)
 tomato_test
 
+=======
+>>>>>>> 652dc50c8d66922babfbace71d919506a739d05c
 #bar chart to represent marvel movies having a higher on average rating than dc
 average_ratings <- movies_clean %>%
   group_by(Comic) %>%
@@ -120,5 +152,9 @@ ggplot(average_ratings, aes(x = Comic, y = avg_rating, fill = Comic)) +
     title = "Average Movie Ratings By Comic",
     x = "Comic",
     y = "Mean Rating"
+<<<<<<< HEAD
   )
 
+=======
+  )
+>>>>>>> 652dc50c8d66922babfbace71d919506a739d05c
