@@ -140,7 +140,7 @@ Null Hypothesis: Marvel's true mean rating is less than or equal to that of DC.
 
 Alternative Hypothesis: Marvel's true movie rating average is greater than DC's true movie rating average.
 
-We will use a two-sample t-test to find whether the average rating for Marvel is higher than that of DC. We are able to apply the t-test because we are working with means, comparing two independent groups, both distributions are not widely skewed or contain outliets, and both groups have more than 30 data points which, following the Central Limit Theorem, gives us approximately a normal distribution. We used a significance threshold of 0.05.
+We will use a two-sample t-test to find whether the average rating for Marvel is higher than that of DC. We are able to apply the t-test because we are working with means, comparing two independent groups, both distributions are not widely skewed or contain outliers, and both groups have more than 30 data points which, following the Central Limit Theorem, gives us approximately a normal distribution. We used a significance threshold of 0.05.
 ```{r}
 #| label: tbl-ttest
 #| tbl-cap: "Results of the Two-Sample T-Test"
