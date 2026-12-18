@@ -2,8 +2,6 @@ library(tidyverse)
 movies1 <- read.csv("Data/raw/MCU_vs_DC_Movies.csv")
 movies2 <- read.csv("Data/raw/mdc.csv")
 
-<<<<<<< HEAD
-
 #clean movie data set 1
 movies1_clean <- movies1 %>% 
   select (Name, IMDB_rating, Comic, Directors)
@@ -27,13 +25,11 @@ movies_joined <- inner_join(
 
 #takes care of null value in imdb_rating
 movies_clean <- movies_joined %>%
-=======
 # clean movie data set by dropping unneccesary columns
 movies <- movies %>% select (-c(Content_Rating, Runtime, Genre, Overview, Directors, Starring, Votes))
 
 # takes care of null value in imdb_rating
 movies_clean <- movies %>%
->>>>>>> 652dc50c8d66922babfbace71d919506a739d05c
   filter(!is.na(IMDB_rating))
 
 # arrange by movie ratings
@@ -125,21 +121,9 @@ ggplot(movies_clean, aes(x=Comic, y=IMDB_rating, fill=Comic))+
 imdb_test <- t.test (marvel_ratings$IMDB_rating,
         dc_ratings$IMDB_rating,
         alternative = "greater")
-
-<<<<<<< HEAD
 round(imdb_test$p.value, digits = 5)
 imdb_test
 
-# t test for the mean of rotten tomato audience score
-tomato_test <- t.test (marvel_ratings$RT_audience,
-                dc_ratings$RT_audience,
-                alternative = "greater")
-
-round(tomato_test$p.value, digits = 5)
-tomato_test
-
-=======
->>>>>>> 652dc50c8d66922babfbace71d919506a739d05c
 #bar chart to represent marvel movies having a higher on average rating than dc
 average_ratings <- movies_clean %>%
   group_by(Comic) %>%
@@ -152,9 +136,4 @@ ggplot(average_ratings, aes(x = Comic, y = avg_rating, fill = Comic)) +
     title = "Average Movie Ratings By Comic",
     x = "Comic",
     y = "Mean Rating"
-<<<<<<< HEAD
-  )
 
-=======
-  )
->>>>>>> 652dc50c8d66922babfbace71d919506a739d05c
