@@ -2,9 +2,10 @@ library(tidyverse)
 movies1 <- read.csv("Data/raw/MCU_vs_DC_Movies.csv")
 movies2 <- read.csv("Data/raw/mdc.csv")
 
-#clean movie data set 1 and check row count
+#clean movie dataset 1 by dropping uneccesary columns
+
 movies1_clean <- movies1 %>% 
-  select (Name, IMDB_rating, Comic, Directors)
+  select (Name, Comic, Directors, IMDB_rating)
 nrow(movies1_clean)
 
 #clean movie dataset 2
@@ -51,7 +52,6 @@ create_histogram <-function(comic, movie_table) {
     )
   return(histogram)
 }
-
 
 
 # Marvel movie distribution

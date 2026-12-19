@@ -15,20 +15,29 @@ execute:
 ---
 ## Introduction
 **Question**: Do Marvel movies or DC movies have higher movie ratings?
-We will explore how Marvel movie ratings and DC movie ratings differ in IMDb. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find a statistically significant difference between the two companies' movie ratings.
+We will explore how Marvel movie ratings and DC movie ratings differ in IMDb and Rotten Tomatoes. This matters because Marvel and DC are rivaling companies, and we want to determine which one wins over the audience. In order to do this, we will find which company has higher overall ratings using a t-test. We expect to find a statistically significant difference between the two companies' movie ratings.
 
 
 
 ## Data
-Dataset: [https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu](https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu)
+Dataset 1: [https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu](https://www.kaggle.com/datasets/agarwalyashhh/dc-and-mcu)
+Dataset 2: [https://www.kaggle.com/datasets/jcraggy/marvel-vs-dc-imdb-rotten-tomatoes](https://www.kaggle.com/datasets/jcraggy/marvel-vs-dc-imdb-rotten-tomatoes)
 
-This data was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago.
+Dataset 1 was found on Kaggle collected by AgarwalYashhh. The dataset was last updated 3 years ago.
 One row in the dataset represents one movie. It has a total of 81 rows and 11 columns. The dataset only includes DC and Marvel movies up to 2024. No shows or any recent movies in 2025 and 2026 are included.
+
+Dataset 2 is also on Kaggle and was created by Kraggle. It was last updated 5 years ago. 
+One row also represents a movie. It has a total of 90 rows and 18 columns. The dataset includes Marvel and DC movies along with their IMDb ratings and Rotten Tomatoes scores.
 ```{r}
 library(tidyverse)
-movies <- read.csv("Data/raw/MCU_vs_DC_Movies.csv")
-movies |>
+movies1 <- read.csv("Data/raw/MCU_vs_DC_Movies.csv")
+movies2 <- read.csv("Data/raw/mdc.csv")
+movies1 |>
   mutate(Overview = str_trunc(Overview, 50), Starring = str_trunc(Starring, 50)) |>
+  head(3) |>
+  knitr::kable()
+movies2 |>
+  select(title, entity, director, tom_aud_score) |>
   head(3) |>
   knitr::kable()
 ```
@@ -38,14 +47,38 @@ movies |>
 ## Wrangling
 1. Drop unnecessary columns (Content_Rating, Runtime, Genre, Overview, Directors, Starring, Votes)
 ```{r}
-movies <- movies %>% select (-c(Content_Rating, Runtime, Genre, Overview, Directors, Starring, Votes))
+movies1_clean <- movies1 %>% 
+  select (Name, Comic, Directors, IMDB_rating)
+nrow(movies1_clean)
 ```
-2. Remove any movies with null rating
+2. Rename columns in the second dataset so they match the first dataset. Standardize Marvel categorization
 ```{r}
-movies_clean <- movies %>%
-  filter(!is.na(IMDB_rating))
+movies2_clean <- movies2 %>%
+  rename(Name = title,
+         Comic = entity,
+         Directors = director,
+         RT_audience = tom_aud_score) %>%
+  mutate(Comic = if_else(Comic == "MARVEL", "MCU", Comic)) %>%
+  select(Name, Comic, Directors, RT_audience)
+
+nrow(movies2_clean)
 ```
-3. Arrange rows by descending ratings
+3. Join the datasets by movie name, director, and comic to only keep movies present in both datasets
+```{r}
+movies_joined <- inner_join(
+  movies1_clean,
+  movies2_clean,
+  by = c("Name", "Comic", "Directors")
+)
+
+nrow(movies_joined)
+```
+4. Remove any movies with null rating
+```{r}
+movies_clean <- movies_joined %>%
+  filter(!is.na(IMDB_rating), !is.na(RT_audience))
+```
+5. Arrange rows by descending ratings
 ```{r}
 movies_clean <- movies_clean %>% 
   arrange(desc(IMDB_rating))
@@ -71,7 +104,6 @@ create_histogram <-function(comic, movie_table) {
 ```
 
 
-
 ## Exploring
 Summary Statistics Table
 ```{r}
@@ -81,40 +113,46 @@ Summary Statistics Table
 summary_table <- movies_clean %>%
   group_by(Comic) %>%
   summarise(num_rows = n(),
-            mean_rating = mean(IMDB_rating),
-            median_rating = median(IMDB_rating),
-            sd_ratings = sd(IMDB_rating),
-            q1 = quantile(IMDB_rating, 0.25),
-            q3 = quantile(IMDB_rating, 0.75),
-            iqr = IQR(IMDB_rating))
+            mean_imdb_rating = mean(IMDB_rating),
+            median_imdb_rating = median(IMDB_rating),
+            sd_imdb_ratings = sd(IMDB_rating),
+            q1_imdb = quantile(IMDB_rating, 0.25),
+            q3_imdb = quantile(IMDB_rating, 0.75),
+            iqr_imdb = IQR(IMDB_rating),
+            mean_RT_rating = mean(RT_audience),
+            median_RT_rating = median(RT_audience),
+            sd_RT_ratings = sd(RT_audience),
+            q1_RT = quantile(RT_audience, 0.25),
+            q3_RT = quantile(RT_audience, 0.75),
+            iqr_RT = IQR(RT_audience))
 head(summary_table) |>
   knitr::kable()
 ```
-*What to notice*: @tbl-summary shows that Marvel and DC have similar values across all statistics with Marvel showing slightly higher rating values.
+*What to notice*: @tbl-summary shows that Marvel has higher average ratings and less variability than DC Movies.
 
 Marvel Rating Distribution
 ```{r}
 #| label: fig-mcu_hist
-#| fig-cap: "Marvel movie ratings distribution"
+#| fig-cap: "Marvel movie IMDb ratings distribution"
 #| fig-alt: "Histogram of Marvel ratings distribution"
 marvel_ratings <- movies_clean %>%
   filter(Comic == 'MCU')
 marvel_histo <- create_histogram("Marvel", marvel_ratings)
 marvel_histo
 ```
-*What to notice*: @fig-mcu_hist shows a left-skewed, unimodal distribution with a cluster around 7.2.
+*What to notice*: @fig-mcu_hist shows a left-skewed, unimodal distribution for imdb scores with a cluster around 7.2.
 
 DC Rating Distribution
 ```{r}
 #| label: fig-dc_hist
-#| fig-cap: "DC movie ratings distribution"
+#| fig-cap: "DC movie IMDb ratings distribution"
 #| fig-alt: "Histogram of DC ratings distribution"
 dc_ratings <- movies_clean %>% 
   filter(Comic == "DC")
 dc_histo <- create_histogram("DC", dc_ratings)
 dc_histo
 ```
-*What to notice*: @fig-dc_hist shows how DC ratings are more scattered and don't seem to cluster around a specific value.
+*What to notice*: @fig-dc_hist shows how DC imdb ratings are more scattered and don't seem to cluster around a specific value.
 
 Side-by-side Distributions
 ```{r}
@@ -129,7 +167,7 @@ ggplot(movies_clean, aes(x=Comic, y=IMDB_rating, fill=Comic))+
     y = "Movie Rating"
   )
 ```
-*What to notice*: @fig-boxpl displays th greater variation in DC ratings as compared to that of Marvel.
+*What to notice*: @fig-boxpl displays the greater variation in DC ratings as compared to that of Marvel.
 
 
 
@@ -140,55 +178,99 @@ Null Hypothesis: Marvel's true mean rating is less than or equal to that of DC.
 
 Alternative Hypothesis: Marvel's true movie rating average is greater than DC's true movie rating average.
 
-We will use a two-sample t-test to find whether the average rating for Marvel is higher than that of DC. We are able to apply the t-test because we are working with means, comparing two independent groups, both distributions are not widely skewed or contain outliers, and both groups have more than 30 data points which, following the Central Limit Theorem, gives us approximately a normal distribution. We used a significance threshold of 0.05.
+We will use a two-sample t-test to find whether the average rating for Marvel is higher than that of DC. We are able to apply the t-test because we are working with means and comparing two independent groups. The MCU sample is smaller than 30, so we were cautious about skew and outliers. We used a significance threshold of 0.05 for each test.
 ```{r}
 #| label: tbl-ttest
-#| tbl-cap: "Results of the Two-Sample T-Test"
-#| tbl-alt: "2-sample T-test between Marvel and DC"
-test <- t.test (marvel_ratings$IMDB_rating,
+#| tbl-cap: "Results of the Two-Sample T-Test for IMDb ratings"
+#| tbl-alt: "2-sample T-test between Marvel and DC for IMDb ratings"
+imdb_test <- t.test (marvel_ratings$IMDB_rating,
         dc_ratings$IMDB_rating,
         alternative = "greater")
 knitr::kable(
-  broom::tidy(test),
+  broom::tidy(imdb_test),
   digits=3
 )
 ```
 The p-value of the t-test is 0 which is lower than our threshold of 0.05, so we reject the null hypothesis. The data provides statistically significant evidence that Marvel movies have a higher average rating than DC movies. Since we ran a one-sided test, the 95% confidence interval for the mean difference is [0.672, infinity]. This means we are 95% confidence that Marvel's true average rating exceeds DC's by at least 0.672 points. The results of this test is purely an association and does not prove that being a Marvel movie causes higher ratings, it only shows that the two categories differ in average.
 
-Average Ratings Table & Bar Chart
+## Rotten Tomatoes T test
 ```{r}
-#| label: tbl-means
+#| label: tbl-rt-test
+#| tbl-cap: "Results of the two-sample Rotten Tomatoes audience score t-test"
+
+tomato_test <- t.test(
+  marvel_ratings$RT_audience,
+  dc_ratings$RT_audience,
+  alternative = "greater"
+)
+
+knitr::kable(
+  broom::tidy(tomato_test),
+  digits=3
+)
+```
+The p-value of this t test is around 0.000034, which is lower than 0.05, so we can reject the null hypothesis. This means that there is statistically significant evidence that Marvel movies recieve a higher average Rotten Tomatoes audience score than DC Movies. The 95% confidence interval also represents that we are 95% confident that Marvel movies' true average audience score is greater than that of DC movies. These findings are consistent with what we found in the IMDb ratings test. 
+
+Average IMDb Ratings Table & Bar Chart
+```{r}
+#| label: tbl-means-imdb
 #| tbl-cap: "Means of Marvel and DC Movie Ratings"
 #| tbl-alt: "Table of movie ratings"
-average_ratings <- movies_clean %>%
+average_ratings_imdb <- movies_clean %>%
   group_by(Comic) %>%
-  summarise(avg_rating = mean(IMDB_rating))
-head(average_ratings) |>
+  summarise(avg_rating_imdb = mean(IMDB_rating))
+head(average_ratings_imdb) |>
   knitr::kable()
 ```
 
 ```{r}
-#| label: fig-means
-#| tbl-cap: "Side-by-side Means of Marvel and DC Movie Ratings"
-#| tbl-alt: "Bar Chart of movie rating"
-ggplot(average_ratings, aes(x = Comic, y = avg_rating, fill = Comic)) +
+#| label: fig-means-imdb
+#| tbl-cap: "Side-by-side IMDb Means of Marvel and DC Movie Ratings"
+#| tbl-alt: "Bar Chart of IMDb movie rating"
+ggplot(average_ratings_imdb, aes(x = Comic, y = avg_rating_imdb, fill = Comic)) +
   geom_col(width = 0.5) +
   labs(
-    title = "Average Movie Ratings By Comic",
+    title = "MCU Movies Receive Higher Average IMDb Ratings",
     x = "Comic",
-    y = "Mean Rating"
-  )
+    y = "Mean IMDb Rating (1-10)", 
+    caption = "Source: Kaggle MCU vs. DC movie datasets")
 ```
-As shown in @tbl-means and @fig-means, the mean of Marvel movie ratings is higher than DC ratings, which supports the results of our t-test (@tbl-ttest).
+As shown in @tbl-means-imdb and @fig-means-imdb, the mean of Marvel movie IMDb ratings is higher than DC ratings, which supports the results of our t-test (@tbl-ttest).
 
+Average Rotten Tomatoes Ratings Table & Bar Chart
+
+```{r}
+#| label: tbl-means-rt
+#| tbl-cap: "Means of Marvel and DC Rotten Tomatoes audience scores"
+
+average_ratings_rt <- movies_clean %>%
+  group_by(Comic) %>%
+  summarise(avg_rating_rt = mean(RT_audience))
+head(average_ratings_rt) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: fig-means-rt
+#| tbl-cap: "Comparison of Marvel and DC average Rotten Tomatoes audience scores"
+#| tbl-alt: "Bar Chart of Rotten Tomatoes movie rating"
+ggplot(average_ratings_rt, aes(x = Comic, y = avg_rating_rt, fill = Comic)) +
+  geom_col(width = 0.5) +
+  labs(
+    title = "MCU Movies Receive Higher Average Rotten Tomatoes Ratings",
+    x = "Comic",
+    y = "Mean Rotten Tomato Score",
+    caption = "Source: Kaggle MARVEL vs. DC - IMDB & ROTTEN TOMATOES dataset")
+```
+As shown in @tbl-means-rt and @fig-means-rt, the mean of Marvel movie rotten tomatoes ratings is higher than DC ratings, which supports the results of our t-test
 
 ## Conclusion
-From our analyses, we were able to determine that Marvel movies have a higher average movie rating than DC's average. We are mostly confident with our findings because our t-test showed a p-value of 0, which is very rare and proves that our results are not just by chance. However, there are some limitations to our analyses. First, we had just enough data to be considered approximately normal. We had about 35 movies for each category, so the limited data could have influences our results. Another limitation is that ratings are made based on various factors. Release time/year and budgets are just two ways that a movie's rating could change, not simply how much the audience enjoyed the movie. With more time or data, we would include newer movies from 2025 and 2026 to have a more accurate and up-to-date average ratings and also include shows. We believe that this would create a better measurement of which company has better films.
+From our analyses, we were able to determine that Marvel movies have a higher average movie rating than DC's average. We are mostly confident with our findings because our t-tests showed a p-value of 0, which is very rare and proves that our results are not just by chance. However, there are some limitations to our analyses. First, we had a limited number of data which could have influences our results.For example, we had fewer than 30 Marvel Movies in our dataset which could have led to skewed results. Another limitation is that ratings are made based on various factors. Release time/year and budgets are just two ways that a movie's rating could change, not simply how much the audience enjoyed the movie. With more time or data, we would include newer movies from 2025 and 2026 to have a more accurate and up-to-date average ratings and also include shows. We believe that this would create a better measurement of which company has better films.
 
 ## AI Use
 [Link to ai-logs folder](https://github.com/skv5423-cloud/stat184-MDC/blob/main/ai-logs/ai-log.md)
 
 Sophie: Used AI to learn how to define and use a function in R, concatenate a string, and display the results of the t-test.
 
-Anwi: None
+Anwi: Used AI to learn how to join tables and update column names
 
