@@ -5,4 +5,4 @@
  - https://chatgpt.com/share/6b235bcb-5b04-83ea-b56b-b28eade77ac4
  
 ## Anwi Janga
- - No AI used.
+ - https://chatgpt.com/share/6b25ebd6-a544-83ea-b4c3-aceae01bc8bd
